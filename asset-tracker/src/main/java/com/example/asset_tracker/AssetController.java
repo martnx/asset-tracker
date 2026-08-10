@@ -16,7 +16,11 @@ public class AssetController {
 
     // 1. GET all assets
     @GetMapping
-    public List<Asset> getAllAssets() {
+    public List<Asset> getAllAssets(@RequestParam(required = false) String search) {
+        if (search != null && !search.isEmpty()) {
+
+            return repository.findByNameContainingIgnoreCase(search);
+        }
         return repository.findAll();
     }
 

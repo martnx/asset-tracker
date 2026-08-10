@@ -31,6 +31,10 @@
         <button class="btn-add" onclick="addAsset()">Add Asset</button>
     </div>
 
+    <div style="margin-bottom: 15px;">
+    <input type="text" id="searchInput" placeholder="🔍 Search assets by name..." oninput="searchAssets()">
+    </div>
+
     <table>
         <thead>
             <tr>
@@ -47,6 +51,34 @@
 
 <script>
     const API_URL = '/api/assets';
+
+    //Search Assets
+    async function searchAssets() {
+        const query = document.getElementById('searchInput').value;
+        const res = await fetch(`${API_URL}?search=${encodeURIComponent(query)}`);
+        const assets = await res.json();
+        
+        // Re-render table with search results
+        const tableBody = document.getElementById('assetTable');
+        tableBody.innerHTML = '';
+        assets.forEach(asset => {
+            const nextStatus = asset.status === 'AVAILABLE' ? 'ASSIGNED' : 'AVAILABLE';
+            tableBody.innerHTML += `
+                <tr>
+                    <td>${asset.id}</td>
+                    <td>${asset.name}</td>
+                    <td>${asset.category}</td>
+                    <td><span class="status-${asset.status}">${asset.status}</span></td>
+                    <td>
+                        <button class="btn-toggle" onclick="updateStatus(${asset.id}, '${nextStatus}')">
+                            Mark as ${nextStatus}
+                        </button>
+                        <button class="btn-delete" onclick="deleteAsset(${asset.id})">Delete</button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
 
     async function loadAssets() {
         const res = await fetch(API_URL);
